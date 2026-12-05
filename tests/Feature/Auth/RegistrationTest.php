@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -27,15 +28,42 @@ class RegistrationTest extends TestCase
     public function test_new_users_can_register(): void
     {
         $response = $this->post(route('register.store'), [
-            'name' => 'John Doe',
+            'lastname' => 'Иванов',
+            'firstname' => 'Иван',
+            'middlename' => 'Иванович',
+            'tel' => '+7 900 123-45-67',
             'email' => 'test@example.com',
+            'login' => 'ivanov_test',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'role' => 'admin',
         ]);
 
         $response->assertSessionHasNoErrors()
             ->assertRedirect(route('dashboard', absolute: false));
 
         $this->assertAuthenticated();
+        $this->assertSame('user', auth()->user()->fresh()->role);
+    }
+
+    public function test_duplicate_login_or_email_is_rejected(): void
+    {
+        User::factory()->create([
+            'login' => 'existing_user',
+            'email' => 'existing@example.com',
+        ]);
+
+        $response = $this->post(route('register.store'), [
+            'lastname' => 'Петров',
+            'firstname' => 'Пётр',
+            'tel' => '+7 900 111-22-33',
+            'email' => 'existing@example.com',
+            'login' => 'existing_user',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors(['email', 'login']);
+        $this->assertGuest();
     }
 }
