@@ -23,9 +23,6 @@ class SecurityTest extends TestCase
             'confirm' => true,
             'confirmPassword' => true,
         ]);
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]);
     }
 
     public function test_security_settings_page_can_be_rendered(): void
@@ -38,10 +35,10 @@ class SecurityTest extends TestCase
 
         $response->assertOk();
 
-        $response->assertSee(__('Passkeys'));
-        $response->assertSee(__('No passkeys yet'));
+        $response->assertSee(__('Update password'));
         $response->assertSee(__('Two-factor authentication'));
         $response->assertSee(__('Enable 2FA'));
+        $response->assertDontSee(__('Passkeys'));
     }
 
     public function test_security_settings_page_requires_password_confirmation_when_enabled(): void
